@@ -1,0 +1,43 @@
+# 天翼云生产部署：单 ECS + Docker Compose（见 features/wechat-link-preview-plan.md 第 9 节）
+# 本机 Windows 测试不依赖此文件，直接 `uvicorn app.main:app` 即可
+services:
+  backend:
+    build: ../backend
+    container_name: label_maps_backend
+    environment:
+      - APP_ENV=prod
+      - DATABASE_URL=postgresql+psycopg://lm:lm@db:5432/lm
+      - STORAGE_BACKEND=oss
+    env_file:
+      - ../.env
+    depends_on:
+      - db
+    expose:
+      - "8000"
+
+  db:
+    image: postgres:16
+    container_name: label_maps_db
+    environment:
+      - POSTGRES_USER=lm
+      - POSTGRES_PASSWORD=lm
+      - POSTGRES_DB=lm
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # 前端静态资源由 nginx 托管（build 产物），此处仅反向代理 API 与 /s/{token}
+  nginx:
+    image: nginx:1.27
+    container_name: label_maps_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

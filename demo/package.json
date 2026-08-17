@@ -1,0 +1,18 @@
+{
+  "name": "label-maps-demo",
+  "version": "0.1.0",
+  "description": "label_maps 分享式路线备注平台 - Demo (Leaflet + OSM)",
+  "main": "app.js",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "test:unit": "node --test test/geometry.test.js test/store.test.js test/share.test.js",
+    "test:e2e": "node test/e2e.js",
+    "test": "node --test test/geometry.test.js test/store.test.js test/share.test.js && node test/e2e.js"
+  },
+  "keywords": ["map", "leaflet", "route", "annotation", "share"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.62.1"
+  }
+}

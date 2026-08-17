@@ -1,0 +1,39 @@
+# Python
+backend/.venv/
+backend/__pycache__/
+backend/**/__pycache__/
+*.pyc
+__pycache__/
+
+# 本地数据
+backend/label_maps.db
+backend/uploads/
+
+# 环境变量（含密钥，勿提交；保留 .env.example）
+backend/.env
+frontend/.env
+
+# Node / 前端
+frontend/node_modules/
+frontend/dist/
+
+# 构建产物
+*.log
+.DS_Store
+
+# 缓存 / 测试产物（体积大，勿提交）
+.cache/
+.workbuddy/
+playwright-report/
+test-results/
+screenshots/
+frontend/.tmp-mapsdk/
+
+# 临时/调试截图
+*.png
+
+# 编辑器本地配置（不入库）
+.vscode/
+
+# demo 依赖（静态验证原型，仅源码入库）
+demo/node_modules/
