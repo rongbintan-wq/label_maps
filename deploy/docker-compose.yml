@@ -33,6 +33,9 @@ services:
       - "80:80"
       - "443:443"
     volumes:
+      # 前端 SPA 静态产物：必须在 `docker compose up` 之前于宿主机执行
+      # `cd frontend && npm install && npm run build` 生成 ../frontend/dist
+      - ../frontend/dist:/usr/share/nginx/html:ro
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./certbot/conf:/etc/letsencrypt:ro
       - ./certbot/www:/var/www/certbot:ro

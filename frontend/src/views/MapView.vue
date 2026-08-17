@@ -417,7 +417,7 @@ const mapDiagnostics = computed(() => {
 });
 
 async function onCreate(overlay: any) {
-  const type = drawType || "marker";
+  const type = (drawType || "marker") as "marker" | "route" | "polygon" | "circle" | "measure" | "area";
   const geom = geometryFromOverlay(type, overlay);
   // 关键修复：先调用 API 成功，再 close overlay（避免失败时标注丢失）
   try {

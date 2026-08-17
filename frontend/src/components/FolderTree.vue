@@ -72,6 +72,12 @@ function toggleUngroupedSelectAll() {
   }
 }
 
+// 未分组显隐切换：模板内 $event.target 被推为 EventTarget，需断言为 HTMLInputElement
+function onToggleUngroupedVisibility(e: Event) {
+  const target = e.target as HTMLInputElement;
+  store.setUngroupedVisibility(!target.checked);
+}
+
 function onSelect(id: number) {
   // 批量模式下点击列表项切换选中态，否则走原有单选逻辑
   if (batchMode.value) store.toggleSelected(id);
@@ -193,7 +199,7 @@ async function delFolder(id: number) {
             type="checkbox"
             class="lm-ungrouped-vis"
             :checked="!hideUngrouped"
-            @change="store.setUngroupedVisibility(!$event.target.checked)"
+            @change="onToggleUngroupedVisibility"
             title="显示/隐藏未分组标注"
           />
           未分组 <span class="lm-group-count">{{ ungroupedItems.length }}</span>

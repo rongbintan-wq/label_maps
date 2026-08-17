@@ -22,6 +22,11 @@ async function devLogin() {
   router.replace("/");
 }
 
+// 微信网页授权：跳转微信 OAuth 授权页（逻辑放脚本作用域，模板内不引用全局 window）
+function wechatLogin() {
+  window.location.href = "/auth/wechat/authorize";
+}
+
 onMounted(() => {
   const params = new URLSearchParams(location.search);
   const code = params.get("code");
@@ -34,7 +39,7 @@ onMounted(() => {
     <h1>路线备注</h1>
     <p>标注你的骑行 / 徒步路线，分享给朋友</p>
     <!-- 微信内打开时展示的授权按钮；APP 内由原生层直接拿 code 调 loginWithCode -->
-    <button @click="location.href = '/auth/wechat/authorize'">微信一键登录</button>
+    <button @click="wechatLogin">微信一键登录</button>
     <!-- 仅本地开发自测：绕过微信直接进地图 -->
     <button class="dev" @click="devLogin">开发登录（绕过微信）</button>
   </div>

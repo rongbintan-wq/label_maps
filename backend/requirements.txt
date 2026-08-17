@@ -5,6 +5,12 @@ pydantic==2.9.0
 pydantic-settings==2.4.0
 sqlalchemy==2.0.35
 
+# ---- 数据库驱动（天翼云 PostgreSQL）----
+# docker-compose 云上 DATABASE_URL 使用 postgresql+psycopg://（psycopg3 方言），
+# 必须安装此驱动，否则 create_engine 会报 ModuleNotFoundError: No module named 'psycopg'。
+# 本机 sqlite 不受影响（仅多安装一个未使用的包）。
+psycopg[binary]==3.2.3
+
 # ---- 鉴权（微信 OAuth 一键登录）----
 python-jose[cryptography]==3.3.0
 httpx==0.27.0

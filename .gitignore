@@ -12,6 +12,7 @@ backend/uploads/
 # 环境变量（含密钥，勿提交；保留 .env.example）
 backend/.env
 frontend/.env
+.env
 
 # Node / 前端
 frontend/node_modules/
