@@ -105,20 +105,45 @@ body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif
 .item-row { display:flex;align-items:flex-start;gap:8px; }
 .item-info { flex:1;min-width:0; }
 .infowin-img { max-width:400px;max-height:300px;border-radius:6px;margin-top:4px;cursor:zoom-in;display:block; }
+.sidebar-header { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px; }
+.sidebar-header h3 { margin:0; }
+#collapse-btn { width:26px;height:26px;flex:none;background:#e5e7eb;color:#374151;border:none;border-radius:6px;cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s; }
+#collapse-btn:hover { background:#d1d5db; }
+/* 收起态：隐藏侧栏，靠左只保留「恢复菜单」条，地图占满全宽 */
+.body.collapsed .sidebar { display:none; }
+#restore-bar { display:none;position:fixed;left:0;top:50%;transform:translateY(-50%);width:40px;min-height:104px;padding:10px 0;background:#fff;border:1px solid #e5e7eb;border-left:none;border-radius:0 10px 10px 0;box-shadow:0 4px 16px rgba(0,0,0,.18);cursor:pointer;z-index:1000;user-select:none;flex-direction:column;align-items:center;justify-content:center;gap:10px; }
+.body.collapsed #restore-bar { display:flex; }
+#restore-bar:hover { background:#f1f5f9; }
+.restore-arrow { font-size:18px;font-weight:700;line-height:1;color:#1f2937; }
+.restore-text { writing-mode:vertical-rl;letter-spacing:3px;font-size:13px;font-weight:600;color:#374151; }
 </style>
 </head>
 <body>
 <div id="toolbar"><span>label_maps</span>{TITLE}</div>
-<div class="body">
+<div class="body" id="body">
 <div class="sidebar">
+<div class="sidebar-header">
 <h3>共享标注 ({COUNT})</h3>
+<button id="collapse-btn" type="button" onclick="toggleSidebar()" title="收起菜单" aria-label="收起菜单">‹</button>
+</div>
 <div id="list"></div>
 </div>
+<div id="restore-bar" onclick="toggleSidebar()" title="恢复菜单" aria-label="恢复菜单"><span class="restore-arrow">»</span><span class="restore-text">菜单</span></div>
 <div class="map-wrap"><div id="map"></div></div>
 </div>
 <script src="https://webapi.amap.com/maps?v=2.0&key={AMAP_KEY}"></script>
 <script>
 window._AMAPSecurityConfig = { securityJsCode: "{AMAP_SEC}" };
+
+// 左侧「共享标注」菜单收起/展开（收起后靠左仅保留「恢复菜单」，避免遮挡地图）
+// 定义在最前：即使地图 SDK 加载失败，菜单收起/恢复仍可用
+function toggleSidebar() {
+  var body = document.getElementById("body");
+  body.classList.toggle("collapsed");
+  // 侧栏显隐后地图容器尺寸变化，等布局稳定后重新计算画布
+  setTimeout(function() { try { map && map.resize && map.resize(); } catch(e) {} }, 260);
+}
+
 var items = {ITEMS_JSON};
 var map = new AMap.Map("map", { zoom:12, center:{CENTER} });
 AMap.plugin(["AMap.ToolBar"], function() {
