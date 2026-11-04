@@ -38,3 +38,9 @@ frontend/.tmp-mapsdk/
 
 # demo 依赖（静态验证原型，仅源码入库）
 demo/node_modules/
+
+# TLS 证书/私钥（acme.sh 签发，绝不入库）
+deploy/nginx/ssl/
+
+# 部署配置备份
+deploy/nginx/conf.d/*.bak-*

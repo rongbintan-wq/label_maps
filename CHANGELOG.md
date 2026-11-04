@@ -15,3 +15,13 @@
 
 ### Changed
 - `.gitignore` 补充忽略：`.cache/`、`.workbuddy/`、测试产物（`playwright-report/`、`test-results/`、`screenshots/`）、`.vscode/`、`demo/node_modules/`、临时截图（`*.png`），避免大体积依赖与调试产物入库。
+
+### 部署（天翼云非标端口 + HTTPS）
+- **对外端口改为非标**：大陆云主机 80/443 入站受平台边界管控（未备案静默丢包，实测外部请求到达主机的计数为 0），改用 `18080`(HTTP) / `18443`(HTTPS)；容器内仍为标准 80/443。
+- **HTTPS 走 Let's Encrypt DNS-01**：因 80 不可用，HTTP-01 无法校验，改用 `acme.sh` + `dns_duckdns` 插件（`deploy/scripts/issue_cert_duckdns.sh`），与 80/443 无关且自动续期；`deploy/scripts/gen_selfsigned.sh` 提供自签占位以便证书签发前先起服务。
+- **修复 `uploads` 卷缺失**：`local` 存储后端的上传目录未持久化，重建容器会丢图，补 `uploads:/app/uploads` 卷。
+- **修复 `STORAGE_BACKEND` 被硬编码覆盖**：原 compose 在 `environment` 中写死 `STORAGE_BACKEND=oss`，会覆盖 `.env`（违背配置分离原则），已移除并交由 `.env` 决定。
+- **容器自启**：三个服务补 `restart: always`，避免主机重启后服务不拉起。
+- **nginx 加固**：TLS1.2/1.3、HSTS、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、静态资源 `immutable` 长缓存、`client_max_body_size 20m`、补齐 `X-Forwarded-*` 头。
+- **`.env.example`** 补充生产段示例：非标端口须同步写进 `CORS_ORIGINS` / `FRONTEND_URL`，否则跨域与分享链接会错。
+- **运维脚本入库**：`scripts/cloud_*.py`（安装运行时、克隆仓库、建表验证、端到端鉴权、上传回显、镜像源探测等）。

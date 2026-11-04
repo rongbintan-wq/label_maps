@@ -1,5 +1,9 @@
 # 天翼云生产部署：单 ECS + Docker Compose（见 features/wechat-link-preview-plan.md 第 9 节）
 # 本机 Windows 测试不依赖此文件，直接 `uvicorn app.main:app` 即可
+#
+# ⚠ 端口说明：大陆云主机 80/443 入站受平台边界管控（未备案即丢包），
+#   故对外改用非标端口 18080(HTTP) / 18443(HTTPS)，容器内仍为标准 80/443。
+#   安全组需放行 18080、18443（22 保持）。
 services:
   backend:
     build: ../backend
@@ -7,13 +11,17 @@ services:
     environment:
       - APP_ENV=prod
       - DATABASE_URL=postgresql+psycopg://lm:lm@db:5432/lm
-      - STORAGE_BACKEND=oss
+      # 注意：STORAGE_BACKEND 故意不在此硬编码，交由 ../.env 决定（配置分离原则）
     env_file:
       - ../.env
     depends_on:
       - db
+    restart: always
     expose:
       - "8000"
+    volumes:
+      # local 存储后端的上传目录，必须持久化，否则重建容器会丢图
+      - uploads:/app/uploads
 
   db:
     image: postgres:16
@@ -24,23 +32,27 @@ services:
       - POSTGRES_DB=lm
     volumes:
       - pgdata:/var/lib/postgresql/data
+    restart: always
 
-  # 前端静态资源由 nginx 托管（build 产物），此处仅反向代理 API 与 /s/{token}
+  # 前端静态资源由 nginx 托管（build 产物），此处反向代理 API、/uploads 与 /s/{token}
   nginx:
     image: nginx:1.27
     container_name: label_maps_nginx
     ports:
-      - "80:80"
-      - "443:443"
+      - "18080:80"    # HTTP：仅用于 301 跳转到 HTTPS
+      - "18443:443"   # HTTPS：对外主入口
     volumes:
       # 前端 SPA 静态产物：必须在 `docker compose up` 之前于宿主机执行
       # `cd frontend && npm install && npm run build` 生成 ../frontend/dist
       - ../frontend/dist:/usr/share/nginx/html:ro
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
-      - ./certbot/conf:/etc/letsencrypt:ro
-      - ./certbot/www:/var/www/certbot:ro
+      # acme.sh 签发的证书（DNS-01，无需 80/443 校验）
+      # 首次部署若无证书，可先放自签证书占位，签发后覆盖并 reload
+      - ./nginx/ssl:/etc/nginx/ssl:ro
     depends_on:
       - backend
+    restart: always
 
 volumes:
   pgdata:
+  uploads:
