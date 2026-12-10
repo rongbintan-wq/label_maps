@@ -21,6 +21,27 @@ export default defineConfig(({ mode }) => {
           return out;
         },
       },
+      {
+        name: "label-maps-css-preload",
+        transformIndexHtml: {
+          order: "post",
+          handler(html, ctx) {
+            const bundle = ctx.bundle || {};
+            const keys = Object.keys(bundle);
+            const cssLinks = keys
+              .filter((k) => k.endsWith(".css"))
+              .map((k) => `    <link rel="preload" href="/${k}" as="style" />`);
+            const jsLinks = keys
+              .filter((k) => k.endsWith(".js") && k.includes("index-"))
+              .map((k) => `    <link rel="modulepreload" href="/${k}" />`);
+            const all = [...jsLinks, ...cssLinks].join("\n");
+            if (all) {
+              return html.replace("</head>", `${all}\n  </head>`);
+            }
+            return html;
+          },
+        },
+      },
     ],
     resolve: {
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
@@ -28,12 +49,9 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       proxy: {
-        // 本机开发代理到 FastAPI（Windows 测试环境；8002 为僵尸进程，活动后端在 8003）
         "/api": "http://localhost:8005",
         "/auth": "http://localhost:8005",
-        // 上传图片静态回显（后端 app.mount("/uploads", StaticFiles(...))）
         "/uploads": "http://localhost:8005",
-        // 注意：必须用正则精确匹配 /s/{token}，不能用 "/s" 前缀（会误伤 /src、/static 等源码路径）
         "^/s/.+": { target: "http://localhost:8005", changeOrigin: true },
       },
     },
