@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>路线备注 label_maps</title>
+    <!-- 预连接：提前建立 DNS/TCP/TLS 到高德 SDK 域名，减少运行时动态加载的握手延迟 -->
+    <link rel="preconnect" href="https://webapi.amap.com" crossorigin />
+    <link rel="dns-prefetch" href="https://webapi.amap.com" />
+    <link rel="preconnect" href="https://restapi.amap.com" crossorigin />
+    <link rel="dns-prefetch" href="https://restapi.amap.com" />
     <!-- 高德 JS API 2.0（需域名白名单，见 features/deploy-prerequisites.md）-->
     <script>
       window._AMapSecurityConfig = { securityJsCode: "__AMAP_SECURITY_CODE__" };
